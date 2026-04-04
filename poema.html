@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti ❤️</title>
+
+<style>
+
+/* fondo romantico */
+
+.fondo{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+overflow:hidden;
+z-index:0;
+}
+
+.fondo span{
+position:absolute;
+color:#ff8fa3;
+font-size:20px;
+animation:flotar 12s linear infinite;
+opacity:0.6;
+}
+
+@keyframes flotar{
+0%{transform:translateY(100vh) scale(0.5);opacity:0;}
+50%{opacity:0.8;}
+100%{transform:translateY(-10vh) scale(1.2);opacity:0;}
+}
+
+body{
+margin:0;
+background:linear-gradient(180deg,#f8e1e7,#ffd6dc,#f8e1e7);
+font-family:Arial;
+text-align:center;
+color:#5a2a27;
+overflow-x:hidden;
+}
+
+/* pantalla pregunta */
+
+.pregunta{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+/* botones */
+
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;
+border-radius:25px;
+margin:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.si{background:#ff6b81;color:white;}
+.no{background:#999;color:white;}
+
+/* contenido */
+
+.contenido{
+display:none;
+max-width:650px;
+margin:auto;
+padding:60px 20px;
+font-size:20px;
+line-height:1.7;
+position:relative;
+z-index:2;
+}
+
+/* carta */
+
+#poema{
+white-space:pre-line;
+text-align:left;
+background:#fffdf7;
+padding:30px;
+border-radius:10px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+font-family:Georgia,serif;
+border:2px solid #f0d9b5;
+position:relative;
+}
+
+#poema::before{
+content:"✉️";
+position:absolute;
+top:-15px;
+left:10px;
+font-size:28px;
+}
+
+/* corazon */
+
+.corazon{
+height:420px;
+margin-top:40px;
+}
+
+canvas{
+width:100%;
+height:100%;
+display:block;
+}
+
+/* FINAL CINEMATOGRAFICO */
+
+#final{
+opacity:0;
+margin-top:80px;
+font-size:30px;
+font-family:Georgia,serif;
+color:#ff4d6d;
+text-align:center;
+line-height:1.6;
+transform:translateY(50px);
+transition:opacity 3s, transform 3s;
+}
+
+#final.mostrar{
+opacity:1;
+transform:translateY(0);
+}
+
+/* ESTRELLAS FUGACES */
+
+.estrella{
+position:fixed;
+top:-50px;
+width:3px;
+height:150px;
+background:linear-gradient(white,transparent);
+opacity:1;
+transform:rotate(45deg);
+animation:estrella 1.3s linear forwards;
+z-index:1;
+}
+
+@keyframes estrella{
+0%{transform:translate(0,0) rotate(45deg);opacity:1;}
+100%{transform:translate(-1000px,1000px) rotate(45deg);opacity:0;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="fondo" id="fondo"></div>
+
+<audio id="musica" loop>
+<source src="cancion.mp3" type="audio/mpeg">
+</audio>
+
+<div class="pregunta" id="pregunta">
+
+<h1>¿Me amas? ❤️</h1>
+
+<button class="si" onclick="mostrar()">Sí</button>
+<button class="no" id="no">No</button>
+
+</div>
+
+<div class="contenido" id="contenido">
+
+<h2>Para ti ❤️</h2>
+
+<p id="poema"></p>
+
+<div class="corazon">
+<canvas id="canvas"></canvas>
+</div>
+
+<div id="final">
+Constanza,<br>
+estoy muy agradecido<br>
+por llegar a mi vida ❤️
+</div>
+
+</div>
+
+<script>
+
+/* BOTON NO QUE HUYE */
+
+let no=document.getElementById("no");
+let size=1;
+
+no.addEventListener("mouseover",()=>{
+
+let x=Math.random()*(window.innerWidth-100);
+let y=Math.random()*(window.innerHeight-50);
+
+no.style.position="absolute";
+no.style.left=x+"px";
+no.style.top=y+"px";
+
+size-=0.1;
+
+if(size<0.2){size=0.2;}
+
+no.style.transform="scale("+size+")";
+
+});
+
+/* MOSTRAR CONTENIDO */
+
+function mostrar(){
+
+document.getElementById("pregunta").style.display="none";
+document.getElementById("contenido").style.display="block";
+
+setTimeout(configurarCanvas,100);
+
+escribirTexto();
+
+}
+
+/* TEXTO AUTOMATICO */
+
+let texto=`No sé exactamente en qué momento pasó,
+ni en qué instante cambió todo.
+Tal vez fue en una conversación simple,
+en una risa compartida
+o en una de esas mini amanecidas
+que se quedan en la memoria.
+
+Poco a poco empezaste a aparecer
+en mis pensamientos sin avisar,
+en mis sonrisas sin razón
+y en esos momentos del día
+donde uno simplemente se queda pensando.
+
+Y fue ahí cuando entendí algo:
+que entre tantas personas,
+entre tantos caminos distintos,
+mi corazón empezó a elegirte a ti.
+
+No quiero prometerte el universo,
+ni hacer promesas imposibles.
+Solo quiero prometer algo sencillo
+pero verdadero:
+quedarme a tu lado,
+reír contigo,
+apoyarte cuando lo necesites
+y mirar la vida juntos paso a paso.
+
+Porque si algún día me preguntas
+qué es lo que realmente quiero,
+la respuesta es simple…
+seguir a tu lado y escribir nuestra historia juntos.`;
+
+let i=0;
+
+function escribirTexto(){
+
+let area=document.getElementById("poema");
+
+let intervalo=setInterval(()=>{
+
+area.innerHTML+=texto.charAt(i);
+
+i++;
+
+if(i>=texto.length){
+
+clearInterval(intervalo);
+iniciarCorazon();
+
+setTimeout(()=>{
+document.getElementById("final").classList.add("mostrar");
+},3500);
+
+}
+
+},35);
+
+}
+
+/* CORAZON */
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+let particles=[];
+let total=6000;
+let created=0;
+let animando=false;
+
+function configurarCanvas(){
+canvas.width=canvas.offsetWidth;
+canvas.height=canvas.offsetHeight;
+}
+
+function heart(t){
+
+let x=16*Math.pow(Math.sin(t),3);
+let y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+
+return {x:x,y:y};
+
+}
+
+function iniciarCorazon(){
+animando=true;
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+if(animando){
+
+if(created<total){
+
+for(let i=0;i<30;i++){
+
+let t=Math.random()*Math.PI*2;
+let r=Math.sqrt(Math.random());
+let pos=heart(t);
+
+particles.push({
+
+x:canvas.width/2 + pos.x*9*r,
+y:canvas.height/2 + pos.y*9*r,
+
+baseX:canvas.width/2 + pos.x*9*r,
+baseY:canvas.height/2 + pos.y*9*r,
+
+size:Math.random()*2+0.7
+
+});
+
+created++;
+
+}
+
+}
+
+let scale=1+Math.sin(Date.now()*0.002)*0.04;
+
+particles.forEach(p=>{
+
+p.x+=(p.baseX-p.x)*0.05;
+p.y+=(p.baseY-p.y)*0.05;
+
+let x=(p.x-canvas.width/2)*scale + canvas.width/2;
+let y=(p.y-canvas.height/2)*scale + canvas.height/2;
+
+ctx.beginPath();
+ctx.arc(x,y,p.size,0,Math.PI*2);
+ctx.fillStyle="#ff4d6d";
+ctx.fill();
+
+});
+
+}
+
+requestAnimationFrame(draw);
+
+}
+
+draw();
+
+/* CORAZONES FLOTANDO */
+
+const fondo=document.getElementById("fondo");
+
+function crearCorazon(){
+
+const corazon=document.createElement("span");
+
+corazon.innerHTML="💗";
+
+corazon.style.left=Math.random()*100+"vw";
+corazon.style.fontSize=(Math.random()*20+10)+"px";
+corazon.style.animationDuration=(Math.random()*6+6)+"s";
+
+fondo.appendChild(corazon);
+
+setTimeout(()=>{corazon.remove();},12000);
+
+}
+
+setInterval(crearCorazon,800);
+
+/* ESTRELLAS FUGACES */
+
+function crearEstrella(){
+
+let estrella=document.createElement("div");
+
+estrella.className="estrella";
+
+estrella.style.left=Math.random()*window.innerWidth+"px";
+
+document.body.appendChild(estrella);
+
+setTimeout(()=>{estrella.remove();},1300);
+
+}
+
+setInterval(crearEstrella,1200);
+
+/* MUSICA CONTINUA */
+
+const musica = document.getElementById("musica");
+
+window.addEventListener("pageshow",()=>{
+
+let tiempoGuardado = localStorage.getItem("tiempoMusica");
+
+if(tiempoGuardado){
+musica.currentTime = tiempoGuardado;
+}
+
+if(localStorage.getItem("musicaActiva")=="si"){
+musica.play().catch(()=>{});
+}
+
+});
+
+/* activar música automáticamente */
+
+document.addEventListener("click", ()=>{
+
+musica.play().catch(()=>{});
+localStorage.setItem("musicaActiva","si");
+
+},{once:true});
+/* guardar tiempo constantemente */
+
+setInterval(()=>{
+
+if(!musica.paused){
+localStorage.setItem("tiempoMusica", musica.currentTime);
+}
+
+},500);
+
+</script>
+
+</body>
+</html>
