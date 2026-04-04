@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>miyagit </title>
+
+<style>
+
+body{
+background:#F5E8DC;
+font-family:Arial;
+text-align:center;
+margin:0;
+overflow-x:hidden;
+
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:90vh;
+}
+
+.card{
+margin-top:60px;
+color:#5C4033;
+padding:20px;
+position:relative;
+z-index:1;
+}
+
+img{
+width:250px;
+border-radius:15px;
+margin:10px;
+}
+
+#contador{
+font-size:22px;
+margin-top:20px;
+}
+
+/* objetos cayendo */
+
+.item{
+position:fixed;
+top:-20px;
+font-size:30px;
+cursor:pointer;
+animation:fall linear;
+z-index:999;
+}
+
+@keyframes fall{
+0%{transform:translateY(-20px);}
+100%{transform:translateY(110vh);}
+}
+
+/* texto al tocar */
+
+.love{
+position:fixed;
+color:red;
+font-size:24px;
+font-weight:bold;
+animation:fadeUp 2s forwards;
+pointer-events:none;
+z-index:2000;
+}
+@keyframes fadeUp{
+0%{
+opacity:1;
+transform:translateY(0);
+}
+100%{
+opacity:0;
+transform:translateY(-40px);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Un pequeño rincón de mi amor para ti ❤</h2>
+
+<br>
+<img src="flores2.jpg">
+
+<p>
+No quiero prometerte el universo,<br>
+solo quiero prometer quedarme a tu lado<br>
+mientras lo miramos juntos
+</p>
+
+<img src="flores1.jpg">
+
+<p id="contador"></p>
+
+<br>
+
+<a href="poema.html" class="boton-next" onclick="irPagina(event)">Siguiente</a>
+
+</div>
+
+<audio id="musica" loop>
+<source src="cancion.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+let musica = document.getElementById("musica");
+function activarMusica(){
+localStorage.setItem("musicaActiva","si");
+}
+function irPagina(e){
+
+e.preventDefault();
+
+localStorage.setItem("musicaActiva","si");
+
+musica.play();
+
+setTimeout(()=>{
+
+window.location.href="poema.html";
+
+},300);
+
+}
+/* recuperar tiempo guardado cuando carga la página */
+
+window.addEventListener("load",()=>{
+
+let tiempoGuardado = localStorage.getItem("tiempoMusica");
+
+if(tiempoGuardado){
+musica.currentTime = tiempoGuardado;
+}
+
+});
+
+/* reproducir música cuando el usuario toque */
+
+document.addEventListener("click", ()=>{
+
+musica.play();
+localStorage.setItem("musicaActiva","si");
+
+},{once:true});
+
+/* guardar tiempo constantemente */
+
+setInterval(()=>{
+
+if(!musica.paused){
+localStorage.setItem("tiempoMusica", musica.currentTime);
+}
+
+},500);
+
+/* contador */
+
+let inicio = new Date("2025-11-19 00:00:00");
+
+function actualizar(){
+
+let ahora = new Date();
+let diff = ahora - inicio;
+
+let dias = Math.floor(diff/1000/60/60/24);
+let horas = Math.floor(diff/1000/60/60)%24;
+let minutos = Math.floor(diff/1000/60)%60;
+let segundos = Math.floor(diff/1000)%60;
+
+document.getElementById("contador").innerHTML =
+"Mi amor por ti comenzó hace...<br>"+
+dias+" días "+
+horas+" horas "+
+minutos+" minutos "+
+segundos+" segundos";
+
+}
+
+setInterval(actualizar,1000);
+
+/* lluvia de corazones y diamantes */
+
+function crearObjeto(){
+
+let simbolos=["❤️","✨"];
+
+let item=document.createElement("div");
+item.className="item";
+
+item.innerHTML=simbolos[Math.floor(Math.random()*simbolos.length)];
+
+item.style.left=Math.random()*100+"vw";
+item.style.top = (Math.random()*-200) + "px";
+item.style.animationDuration=(Math.random()*6+5)+"s";
+item.style.fontSize=(Math.random()*25+20)+"px";
+
+document.body.appendChild(item);
+
+/* tocar */
+
+item.onclick=function(){
+
+let frases=["Te amo ❤️","I love you ❤️"];
+
+let texto=document.createElement("div");
+texto.className="love";
+
+texto.innerHTML=frases[Math.floor(Math.random()*frases.length)];
+
+texto.style.left=item.offsetLeft+"px";
+texto.style.top=item.getBoundingClientRect().top+"px";
+
+document.body.appendChild(texto);
+
+setTimeout(()=>{
+texto.remove();
+},2000);
+
+item.remove();
+
+};
+
+setTimeout(()=>{
+item.remove();
+},6000);
+
+}
+
+setInterval(crearObjeto,300);
+
+</script>
+</body>
+</html>
